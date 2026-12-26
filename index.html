@@ -35,7 +35,7 @@ a{color:inherit}
 <main>
 <div class="small">Castel Lagopesole · 1861</div>
 <h1>Briganti</h1>
-<p>Fase 13 · Anteprima riservata ai tester</p>
+<p>Castello rivisto · Anteprima riservata ai tester</p>
 <form id="login">
 <label for="pw">Password</label>
 <input id="pw" type="password" autocomplete="current-password" required autofocus>
@@ -43,6 +43,7 @@ a{color:inherit}
 </form>
 <div id="status" role="status"></div>
 <footer>Per computer con tastiera e mouse · WebGL 2<br>
+Mouse, frecce o dito per guardarti intorno<br>
 H per i comandi · F5 per salvare in questo browser<br>
 <a href="https://godotengine.org/license/" target="_blank" rel="noopener">Godot Engine 4.7.2</a> · Modelli <a href="https://quaternius.com/" target="_blank" rel="noopener">Quaternius</a> (CC0)</footer>
 </main>
@@ -57,7 +58,7 @@ const input = document.getElementById('pw');
 const canvas = document.getElementById('canvas');
 async function unlock(password) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.trim().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  const response = await fetch('briganti-e57e842.bin');
+  const response = await fetch('briganti-1bc1ab8.bin');
   if (!response.ok) throw Error('Download non riuscito: HTTP ' + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const key = await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.subarray(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
