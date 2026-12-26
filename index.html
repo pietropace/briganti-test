@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Briganti · Castel Lagopesole, 1861</title>
@@ -11,7 +11,17 @@
 *{box-sizing:border-box}
 html,body,#canvas{width:100%;height:100%;margin:0;border:0}
 body{background:#17130e;color:#f4e8cf;font:17px Georgia,serif}
-#canvas{display:block;outline:0}
+#canvas{display:block;outline:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{overscroll-behavior:none}
+body.play{position:fixed;inset:0;overflow:hidden;height:100dvh}
+.touch,#turn{display:none}
+@media (pointer:coarse){.touch{display:block}.desk{display:none}}
+@media (pointer:coarse) and (orientation:portrait){
+#turn{display:flex;align-items:center;gap:18px;text-align:left;margin:0 0 24px;padding:14px 18px;border:1px solid #edbd70;border-radius:10px;color:#ffda9e;font:16px/1.4 system-ui,sans-serif}
+#turn i{flex:none;width:24px;height:42px;border:3px solid #edbd70;border-radius:6px;animation:turn 2.6s ease-in-out infinite}
+}
+@keyframes turn{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
+@media (max-height:480px){main{padding:14px 0}h1{font-size:40px;margin:4px 0}p{margin:0 0 10px}#status{min-height:0;margin:8px 0}}
 #gate{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#392619,#17130e 74%)}
 #gate[hidden]{display:none}
 main{text-align:center;width:min(88vw,390px);padding:32px 0}
@@ -36,15 +46,17 @@ a{color:inherit}
 <div class="small">Castel Lagopesole · 1861</div>
 <h1>Briganti</h1>
 <p>Castello rivisto · Anteprima riservata ai tester</p>
+<div id="turn"><i></i><span><b>Gira il telefono in orizzontale:</b> si gioca meglio.</span></div>
 <form id="login">
 <label for="pw">Password</label>
 <input id="pw" type="password" autocomplete="current-password" required autofocus>
 <button id="enter">Entra nel gioco</button>
 </form>
 <div id="status" role="status"></div>
-<footer>Per computer con tastiera e mouse · WebGL 2<br>
+<footer><span class="desk">Per computer con tastiera e mouse · WebGL 2<br>
 Mouse, frecce o dito per guardarti intorno<br>
-H per i comandi · F5 per salvare in questo browser<br>
+H per i comandi · F5 per salvare in questo browser</span><span class="touch">Levetta a sinistra per camminare · dito a destra per guardare<br>
+Per salvare: menu in alto a destra · circa 38 MB, meglio in Wi-Fi</span>
 <a href="https://godotengine.org/license/" target="_blank" rel="noopener">Godot Engine 4.7.2</a> · Modelli <a href="https://quaternius.com/" target="_blank" rel="noopener">Quaternius</a> (CC0)</footer>
 </main>
 </div>
@@ -56,9 +68,13 @@ const message = document.getElementById('status');
 const button = document.getElementById('enter');
 const input = document.getElementById('pw');
 const canvas = document.getElementById('canvas');
+if (/iPhone|iPad|Android/.test(navigator.userAgent) && devicePixelRatio > 2) {
+  // Telefono: 2 pixel per punto bastano a leggere i testi, 3 costano il doppio di grafica.
+  Object.defineProperty(window, 'devicePixelRatio', {get: () => 2});
+}
 async function unlock(password) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.trim().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  const response = await fetch('briganti-1bc1ab8.bin');
+  const response = await fetch('briganti-373902b.bin');
   if (!response.ok) throw Error('Download non riuscito: HTTP ' + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const key = await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.subarray(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -76,6 +92,11 @@ login.addEventListener('submit', async event => {
   event.preventDefault();
   if (button.disabled) return;
   button.disabled = true;
+  input.blur();
+  if (matchMedia('(pointer:coarse)').matches) {
+    // Android: schermo intero e orizzontale. iPhone non lo permette alle pagine: resta l'invito a girarlo.
+    try { await document.documentElement.requestFullscreen({navigationUI:'hide'}); await screen.orientation.lock('landscape'); } catch {}
+  }
   try {
     if (typeof Engine === 'undefined') throw Error('Motore non disponibile. Ricarica la pagina.');
     if (!Engine.isWebGLAvailable(2)) throw Error('Abilita WebGL 2 e l’accelerazione grafica nel browser.');
@@ -98,6 +119,7 @@ login.addEventListener('submit', async event => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     await engine.start();
     gate.hidden = true;
+    document.body.classList.add('play');
     canvas.focus();
   } catch (error) {
     message.textContent = error.message + (login.hidden ? ' Ricarica la pagina per riprovare.' : '');
