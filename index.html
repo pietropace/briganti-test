@@ -56,7 +56,7 @@ a{color:inherit}
 <footer><span class="desk">Per computer con tastiera e mouse · WebGL 2<br>
 Mouse, frecce o dito per guardarti intorno<br>
 H per i comandi · F5 per salvare in questo browser</span><span class="touch">Levetta a sinistra per camminare · dito a destra per guardare<br>
-Per salvare: menu in alto a destra · circa 38 MB, meglio in Wi-Fi</span>
+Per salvare: menu in alto a destra · circa 39 MB, meglio in Wi-Fi</span>
 <a href="https://godotengine.org/license/" target="_blank" rel="noopener">Godot Engine 4.7.2</a> · Modelli <a href="https://quaternius.com/" target="_blank" rel="noopener">Quaternius</a> (CC0)</footer>
 </main>
 </div>
@@ -74,7 +74,7 @@ if (/iPhone|iPad|Android/.test(navigator.userAgent) && devicePixelRatio > 2) {
 }
 async function unlock(password) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.trim().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  const response = await fetch('briganti-373902b.bin');
+  const response = await fetch('briganti-6ef57f1.bin');
   if (!response.ok) throw Error('Download non riuscito: HTTP ' + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const key = await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.subarray(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
